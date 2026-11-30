@@ -19,11 +19,18 @@
   `coachagent/transcribe.py`。用法：`uv run python -m coachagent.transcribe <audio> [-o out.md] [--model base]`。
   首次对真实录音跑通时顺手验证，不单独占一条。
 
-- [ ] **B-MVP — workflow 端到端**（2026-10-11 插入，协作模式：双方出骨架 → 对比 → Qian 亲手写）：
+- [x] **B-MVP — workflow 端到端**（2026-10-11 插入，2026-10-18 完成；协作模式：双方出骨架 → 对比 → Qian 亲手写）：
   mp4 → ffmpeg → Whisper → 一次 AI 清理 → 终端问答。骨架见 `outputs/skeleton/r2/`（写代码顺序在其 README §5）。
-  - 验收：`uv run python -m coachagent.cli <mp4>` 产出 `cleaned.md`，并回答"有几个不同的人"（附依据）。
+  - 验收：`uv run python -m coachagent.cli <mp4>` 产出 `cleaned.md`，并回答"有几个不同的人"（附依据）。✅
   - 概念：Protocol vs ABC、依赖注入/Composition Root、Pydantic v2 models、用户级 config/credential store。
-  - 不是 30 min 条目——按 README §5 的 4 步拆着做，每步可独立验证。
+  - 收获（Claude 草拟，Qian 可改写）：Python 没有编译期，"编译器"要自己拼（ruff + pyright + import-linter + smoke test）；
+    异常只在跨抽象边界时转换，回滚用 bare `raise`；import 走 `sys.path`，启动方式决定能不能找到模块。
+  - 遗留：auth.json 写回分支未实测（`.vscode` 设好 `useEnvFile: false` 后可测）；adapter 层 temperature 兼容未做（当前模型不支持，全链路不传）。
+
+- [ ] **B-MVP+ — 收尾小项**（可选，各 ≤10 min）：
+  - `.gitignore` 加 `_scratch/`（备份文件目前被 git 追踪）
+  - 删除遗留 `coachagent/hello.py`、`transcribe.py`、`model_providers/client.py`，并从 `[tool.pyright]`/`[tool.ruff]` exclude 中移除
+  - 复制 `_scratch/vscode/*.json` → `.vscode/`
 
 - [ ] **B3 — 第一次 tool call**（2026-10-11 改）：给问答加 `search_transcript` / `read_transcript_window` 两个 tool
   （骨架 `outputs/skeleton/r2/coachagent/tools/`），让模型返回 tool-call 请求，打印其 args。

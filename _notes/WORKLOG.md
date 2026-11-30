@@ -186,3 +186,20 @@
 - 🟠 交互输入路径无效时，`_make_session_dir` 先于校验执行 → 留下空/错误名 session 目录 → 先校验 path.is_file()。
 - 🟢 RET504（cli.py:81）、多余 `# noqa: F821`、`import re` 挪顶部、`_build_provider` 补类型注解、清理过时骨架注释。
 - 发现 `_scratch/pyproject.toml.*.bak` 被 git 追踪 → 建议 .gitignore 加 `_scratch/`。
+
+## 2026-10-18（续）— B-MVP 完成 ✅
+- 复查通过：ruff check/format、pyright（仅 sandbox 无 whisper 噪音）、import-linter 4/4。getpass 改为函数导入；路径先校验后建目录；_ensure_ignored 两分支各调用一次（媒体分支在 Whisper 写盘前检查，优于"挪到 if/else 后"）。
+- BACKLOG：B-MVP 打勾，附收获草稿与遗留项；新增 B-MVP+ 收尾小项（.gitignore _scratch/、删遗留文件、复制 .vscode）。待取项：B-MVP+、B3、B4、B5、B6（≥3 ✅）。
+- 待 Qian：commit（建议 message：`feat: B-MVP end-to-end workflow (ingest → cleanup → chat)`）。
+
+## 2026-10-18（续）— 暂停，消化沉淀
+- Qian 决定暂停推进：收获多但零散；Python 与 Agent 类软件的结构和 .NET web app 差异大，写/读代码都有困难，先自行消化。
+- 不设恢复时间（CLAUDE.md 原则 1）。恢复时建议从本条往上读 2026-10-11 起的条目，以及下列材料。
+- 消化材料：outputs/architecture/ARCHITECTURE.md、outputs/learning/python-toolchain-for-dotnet.md、outputs/learning/python-gaps-2026-10-17.md、outputs/reviews/2026-10-13-step4-review.md、outputs/skeleton/r2/README.md。
+
+## 2026-10-29 — 架构图 vs 4+1 / C4（只讨论，未改文件）
+- Qian 给了一篇讲 4+1 视图和 C4 模型的文章，问里面的图型是否比 10-16 的 Archify 三张图更适合理解项目。
+- 结论：对当前单进程 CLI，现有三张图已覆盖有用的部分（01≈C4 L3 组件图+入口顺序，02≈开发视图/L3，03≈处理流程视图）。C4 L1 语境图、L2 容器图、物理视图在现阶段信息量太少，等 B3 之后出现多个进程或服务时再加。C4 L4 类图本来就不建议手画（旧 Mermaid 的问题就在这）。
+- 文章印证了旧图的问题：一张图混了运行时和编译时、多个层级，图元含义也没定义。
+- 自查发现可改进（未做）：01 图把运行时调用顺序和静态关系（实现 LLMProvider）画在一起；"虚线"在 01 里是 HTTPS，在 02 里是 Protocol 结构化实现，含义不统一；03 图例仍是默认文案。
+- 延伸：C4 L1/L2 适合 Line A 的"business requirement → tech design"练习（受众是非技术干系人）。
